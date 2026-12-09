@@ -54,5 +54,15 @@ resource "azurerm_sentinel_metadata" "sentinel_metadata" {
       tier  = support.value.tier
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
