@@ -6,17 +6,17 @@ resource "azurerm_sentinel_metadata" "sentinel_metadata" {
   name                       = each.value.name
   parent_id                  = each.value.parent_id
   workspace_id               = each.value.workspace_id
-  threat_analysis_tactics    = each.value.threat_analysis_tactics
-  providers                  = each.value.providers
-  preview_images_dark        = each.value.preview_images_dark
-  preview_images             = each.value.preview_images
-  last_publish_date          = each.value.last_publish_date
-  first_publish_date         = each.value.first_publish_date
-  threat_analysis_techniques = each.value.threat_analysis_techniques
-  dependency                 = each.value.dependency
-  custom_version             = each.value.custom_version
   content_schema_version     = each.value.content_schema_version
+  custom_version             = each.value.custom_version
+  dependency                 = each.value.dependency
+  first_publish_date         = each.value.first_publish_date
   icon_id                    = each.value.icon_id
+  last_publish_date          = each.value.last_publish_date
+  preview_images             = each.value.preview_images
+  preview_images_dark        = each.value.preview_images_dark
+  providers                  = each.value.providers
+  threat_analysis_tactics    = each.value.threat_analysis_tactics
+  threat_analysis_techniques = each.value.threat_analysis_techniques
   version                    = each.value.version
 
   dynamic "author" {

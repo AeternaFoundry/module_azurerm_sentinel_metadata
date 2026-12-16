@@ -49,17 +49,17 @@ EOT
     name                       = string
     parent_id                  = string
     workspace_id               = string
-    threat_analysis_tactics    = optional(list(string))
-    providers                  = optional(list(string))
-    preview_images_dark        = optional(list(string))
-    preview_images             = optional(list(string))
-    last_publish_date          = optional(string)
-    first_publish_date         = optional(string)
-    threat_analysis_techniques = optional(list(string))
-    dependency                 = optional(string)
-    custom_version             = optional(string)
     content_schema_version     = optional(string)
+    custom_version             = optional(string)
+    dependency                 = optional(string)
+    first_publish_date         = optional(string)
     icon_id                    = optional(string)
+    last_publish_date          = optional(string)
+    preview_images             = optional(list(string))
+    preview_images_dark        = optional(list(string))
+    providers                  = optional(list(string))
+    threat_analysis_tactics    = optional(list(string))
+    threat_analysis_techniques = optional(list(string))
     version                    = optional(string)
     author = optional(object({
       email = optional(string)
@@ -99,6 +99,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.sentinel_metadata : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.workspace_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.sentinel_metadata : (
         length(v.content_id) > 0
       )
     ])
@@ -110,7 +118,15 @@ EOT
         contains(["AnalyticsRule", "AnalyticsRuleTemplate", "AutomationRule", "AzureFunction", "DataConnector", "DataType", "HuntingQuery", "InvestigationQuery", "LogicAppsCustomConnector", "Parser", "Playbook", "PlaybookTemplate", "Solution", "Watchlist", "WatchlistTemplate", "Workbook", "WorkbookTemplate"], v.kind)
       )
     ])
-    error_message = "must be one of: AnalyticsRule, AnalyticsRuleTemplate, AutomationRule, AzureFunction, DataConnector, DataType, HuntingQuery, InvestigationQuery, LogicAppsCustomConnector, Parser, Playbook, PlaybookTemplate, Solution, Watchlist, WatchlistTemplate, Workbook, WorkbookTemplate"
+    error_message = "must be one of: \"AnalyticsRule\", \"AnalyticsRuleTemplate\", \"AutomationRule\", \"AzureFunction\", \"DataConnector\", \"DataType\", \"HuntingQuery\", \"InvestigationQuery\", \"LogicAppsCustomConnector\", \"Parser\", \"Playbook\", \"PlaybookTemplate\", \"Solution\", \"Watchlist\", \"WatchlistTemplate\", \"Workbook\", \"WorkbookTemplate\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.sentinel_metadata : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.parent_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -118,7 +134,7 @@ EOT
         v.source == null || (contains(["Community", "LocalWorkspace", "Solution", "SourceRepository"], v.source.kind))
       )
     ])
-    error_message = "must be one of: Community, LocalWorkspace, Solution, SourceRepository"
+    error_message = "must be one of: \"Community\", \"LocalWorkspace\", \"Solution\", \"SourceRepository\""
   }
   validation {
     condition = alltrue([
@@ -166,7 +182,7 @@ EOT
         v.support == null || (contains(["Community", "Microsoft", "Partner"], v.support.tier))
       )
     ])
-    error_message = "must be one of: Community, Microsoft, Partner"
+    error_message = "must be one of: \"Community\", \"Microsoft\", \"Partner\""
   }
   validation {
     condition = alltrue([
@@ -270,7 +286,7 @@ EOT
         v.threat_analysis_tactics == null || (alltrue([for x in v.threat_analysis_tactics : contains(["Reconnaissance", "ResourceDevelopment", "InitialAccess", "Execution", "Persistence", "PrivilegeEscalation", "DefenseEvasion", "CredentialAccess", "Discovery", "LateralMovement", "Collection", "CommandAndControl", "Exfiltration", "Impact", "ImpairProcessControl", "InhibitResponseFunction"], x)]))
       )
     ])
-    error_message = "must be one of: Reconnaissance, ResourceDevelopment, InitialAccess, Execution, Persistence, PrivilegeEscalation, DefenseEvasion, CredentialAccess, Discovery, LateralMovement, Collection, CommandAndControl, Exfiltration, Impact, ImpairProcessControl, InhibitResponseFunction"
+    error_message = "must be one of: \"Reconnaissance\", \"ResourceDevelopment\", \"InitialAccess\", \"Execution\", \"Persistence\", \"PrivilegeEscalation\", \"DefenseEvasion\", \"CredentialAccess\", \"Discovery\", \"LateralMovement\", \"Collection\", \"CommandAndControl\", \"Exfiltration\", \"Impact\", \"ImpairProcessControl\", \"InhibitResponseFunction\""
   }
   validation {
     condition = alltrue([
@@ -288,6 +304,6 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 8 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
